@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>전씨일가와 김씨엄마의 서울상경 프로젝트!!!</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans KR & Gowun Batang (한국적·따뜻한 분위기) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind 커스텀 컬러 및 폰트 설정 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF8F5',
+            sand: '#EFEAE2',
+            navy: '#1E2E42',
+            'navy-light': '#2E435E',
+            terracotta: '#C66246',
+            'terracotta-soft': '#F8EDE9',
+            'navy-soft': '#EEF2F6',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            serif: ['"Gowun Batang"', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* 기본 루트 폰트 크기 설정 및 '글자 크게 보기' 모드 대응 */
+    html {
+      font-size: 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html.large-text {
+      font-size: 19px;
+    }
+
+    /* 가로 스크롤바 숨김 (상단 탭 메뉴) */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 섹션 이동 시 상단 고정 내비게이션 여백 확보 */
+    section[id] {
+      scroll-margin-top: 4.5rem;
+    }
+  </style>
+</head>
+<body class="bg-ivory text-slate-800 font-sans antialiased selection:bg-terracotta-soft selection:text-terracotta">
+
+  <!-- 전체 중앙 컨테이너 (모바일/카톡 인앱 브라우저 최적화 max-w-[680px]) -->
+  <div class="max-w-[680px] mx-auto min-h-screen bg-ivory shadow-sm relative pb-28">
+
+    <!-- 상단 유틸리티 바: 글자 크게 보기 & 카톡 요약 복사 -->
+    <div class="bg-navy text-white px-4 py-2.5 flex items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-1.5 font-medium text-slate-200">
+        <span>👨‍👩‍👧</span>
+        <span>가족 여행 공유 일정표</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-large-text"
+          type="button"
+          onclick="toggleLargeText()"
+          class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center gap-1 font-medium"
+          aria-pressed="false"
+        >
+          <span>🔍</span>
+          <span id="large-text-label">글자 크게 보기</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 히어로 헤더 -->
+    <header class="px-5 pt-7 pb-6 bg-gradient-to-b from-navy to-navy-light text-white rounded-b-3xl shadow-md">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-terracotta/90 text-white text-xs font-semibold tracking-wide mb-3">
+        <span>일요일 ~ 월요일</span>
+        <span>·</span>
+        <span>1박 2일 (성인 3인)</span>
+      </div>
+      <h1 class="font-serif text-2xl sm:text-3xl font-bold leading-snug tracking-tight mb-2">
+        전씨일가와 김씨엄마의<br />서울상경 프로젝트
+      </h1>
+      <p class="text-slate-200 text-sm leading-relaxed mb-5">
+        일요일 오전 <strong>서울역 도착</strong>부터 월요일 오후 <strong>수서역 출발</strong>까지,<br class="hidden sm:inline" />
+        체력 부담을 최소화
+      </p>
+
+      <!-- 상단 빠른 액션 버튼 -->
+      <div class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onclick="copyKakaoSummary()"
+          class="flex-1 min-w-[200px] bg-terracotta hover:bg-[#b5553a] active:scale-[0.98] transition text-white font-semibold py-3 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 text-sm"
+        >
+          <span>📋</span>
+          <span>카톡 공유용 요약 복사</span>
+        </button>
+        <a
+          href="#favorites-bar"
+          onclick="scrollToPicked(event)"
+          class="bg-white/15 hover:bg-white/25 active:scale-[0.98] transition text-white font-medium py-3 px-4 rounded-xl flex items-center justify-center gap-1.5 text-sm"
+        >
+          <span>❤️</span>
+          <span>찜한 후보 <strong id="header-pick-count">0</strong></span>
+        </a>
+      </div>
+    </header>
+
+    <!-- 상단 고정 내비게이션 탭 -->
+    <nav class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-sand px-3 py-2.5">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <a href="#route" class="nav-tab shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-navy text-white transition">전체 동선</a>
+        <a href="#schedule" class="nav-tab shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-slate-700 border border-sand hover:border-navy transition">1~2일차 일정</a>
+        <a href="#hanbok" class="nav-tab shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-slate-700 border border-sand hover:border-navy transition">한복 대여</a>
+        <a href="#lunch" class="nav-tab shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-slate-700 border border-sand hover:border-navy transition">점심 맛집</a>
+        <a href="#hotel" class="nav-tab shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-slate-700 border border-sand hover:border-navy transition">추천 호텔</a>
+      </div>
+    </nav>
+
+    <!-- 메인 콘텐츠 -->
+    <main class="px-4 sm:px-5 pt-6 space-y-10">
+
+      <!-- 1. 여행 개요 및 핵심 동선 -->
+      <section id="route">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="w-1.5 h-6 rounded-full bg-terracotta"></span>
+          <h2 class="font-serif text-xl font-bold text-navy">여행 개요 및 핵심 동선</h2>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-sand shadow-sm space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div class="bg-ivory rounded-xl p-3.5 border border-sand/70">
+              <div class="text-xs text-slate-500 font-medium mb-1">여행 기간 및 인원</div>
+              <div class="font-bold text-navy">일요일 오전 ~ 월요일 오후 (1박 2일)</div>
+              <div class="text-slate-600 text-xs mt-0.5">부모님 동반 성인 3인 기준</div>
+            </div>
+            <div class="bg-ivory rounded-xl p-3.5 border border-sand/70">
+              <div class="text-xs text-slate-500 font-medium mb-1">기차 이용 역</div>
+              <div class="font-bold text-navy">서울역 도착 ➔ 수서역 출발</div>
+              <div class="text-slate-600 text-xs mt-0.5">되돌아가지 않는 효율적인 남하 코스</div>
+            </div>
+          </div>
+
+          <!-- 일직선 동선 시각화 -->
+          <div class="pt-2">
+            <div class="text-xs font-semibold text-terracotta mb-2.5 flex items-center gap-1">
+              <span>🧭</span>
+              <span>체력 부담을 최소화한 일직선 핵심 동선</span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-navy-soft/70 p-4 rounded-xl border border-navy/10">
+              <div class="flex-1 bg-white rounded-xl p-3 text-center shadow-sm border border-sand">
+                <div class="text-[11px] font-bold text-terracotta">북쪽 (1일차 오전)</div>
+                <div class="font-bold text-navy text-sm mt-0.5">서울역 · 경복궁</div>
+              </div>
+              <div class="text-center text-navy font-bold text-lg rotate-90 sm:rotate-0">➔</div>
+              <div class="flex-1 bg-white rounded-xl p-3 text-center shadow-sm border border-sand">
+                <div class="text-[11px] font-bold text-terracotta">중앙 (1일차 오후)</div>
+                <div class="font-bold text-navy text-sm mt-0.5">국립중앙박물관</div>
+              </div>
+              <div class="text-center text-navy font-bold text-lg rotate-90 sm:rotate-0">➔</div>
+              <div class="flex-1 bg-white rounded-xl p-3 text-center shadow-sm border border-sand">
+                <div class="text-[11px] font-bold text-terracotta">남동쪽 (2일차)</div>
+                <div class="font-bold text-navy text-sm mt-0.5">별마당 도서관 · 수서역</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 1박 2일 상세 일정 (타임라인) -->
+      <section id="schedule">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="w-1.5 h-6 rounded-full bg-terracotta"></span>
+          <h2 class="font-serif text-xl font-bold text-navy">1박 2일 상세 일정</h2>
+        </div>
+
+        <!-- 1일차 (일요일) -->
+        <div class="bg-white rounded-2xl p-5 border border-sand shadow-sm mb-5">
+          <div class="flex items-center justify-between flex-wrap gap-2 pb-3 mb-4 border-b border-sand">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-navy text-white text-xs font-bold mb-1">DAY 1 · 일요일</span>
+              <h3 class="font-serif text-lg font-bold text-navy">전통과 역사가 어우러진 강북 코스</h3>
+            </div>
+          </div>
+
+          <!-- 타임라인 리스트 -->
+          <div class="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-0.5 before:bg-sand">
+
+            <!-- 오전 -->
+            <div class="relative">
+              <span class="absolute -left-[23px] top-1.5 w-3.5 h-3.5 rounded-full bg-terracotta border-2 border-white shadow-sm"></span>
+              <div class="text-xs font-bold text-terracotta mb-0.5">오전</div>
+              <h4 class="font-bold text-navy text-base mb-1">서울역 도착 및 짐 보관</h4>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                <strong>명동권 호텔</strong> 선택 시 숙소에 먼저 짐을 보관하고 이동하는 것이 가장 편하며, <strong>강남권 호텔</strong> 이용 시 서울역 물품보관함이나 짐 배송 서비스를 활용하시면 좋아요 호텔이 안해줄수도..?
+              </p>
+            </div>
+
+            <!-- 오전~낮 -->
+            <div class="relative">
+              <span class="absolute -left-[23px] top-1.5 w-3.5 h-3.5 rounded-full bg-terracotta border-2 border-white shadow-sm"></span>
+              <div class="text-xs font-bold text-terracotta mb-0.5">오전 ~ 낮</div>
+              <h4 class="font-bold text-navy text-base mb-1">경복궁 한복 체험 및 관람</h4>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                일요일 <strong>09:00~18:00 정상 운영</strong>하며, <strong>한복 착용 시 무료 입장</strong>이 가능. 광화문과 근정전을 중심으로 천천히 걸으며 맥주를 깐다
+              </p>
+            </div>
+
+            <!-- 점심 -->
+            <div class="relative">
+              <span class="absolute -left-[23px] top-1.5 w-3.5 h-3.5 rounded-full bg-terracotta border-2 border-white shadow-sm"></span>
+              <div class="text-xs font-bold text-terracotta mb-0.5">점심</div>
+              <h4 class="font-bold text-navy text-base mb-1">경복궁·광화문 인근 한식 식사</h4>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                한복을 반납한 뒤 한식당이나 근처 맛집(엄고랑 뚱냥이가 고르기)에서 맥주를 깐다
+              </p>
+            </div>
+
+            <!-- 오후 -->
+            <div class="relative">
+              <span class="absolute -left-[23px] top-1.5 w-3.5 h-3.5 rounded-full bg-terracotta border-2 border-white shadow-sm"></span>
+              <div class="text-xs font-bold text-terracotta mb-0.5">오후</div>
+              <h4 class="font-bold text-navy text-base mb-1">국립중앙박물관 관람</h4>
+              <p class="text-sm text-slate-600 leading-relaxed mb-3">
+                용산에 위치하며 일요일 <strong>09:30~17:30 정상 운영</strong>합니다. 실내 공간이 넓고 휴게 시설이 잘 갖춰져 있어 아빠고양이의 휴식을 보장할 수 있다.
+              </p>
+              <!-- 일정 팁 강조 박스 -->
+              <div class="bg-terracotta-soft border-l-4 border-terracotta rounded-r-xl p-3.5 text-sm text-slate-700 leading-relaxed">
+                <div class="font-bold text-terracotta text-xs mb-1 flex items-center gap-1">
+                  <span>💡</span>
+                  <span>엄빠 체력 배려 일정 팁</span>
+                </div>
+                경복궁 관람 후 피곤하시면 <strong>일요일 오후에는 호텔에 일찍 체크인해 푹 쉬는것도 좋고</strong>, 국립중앙박물관은 <strong>월요일 오전(09:30~17:30 정상 운영)</strong>에 방문하는 일정으로 바꾸는것도 가능.(생각보다 엄마아빠가 자신들의 체력을 과시하는 경향이 없지않아 있으므로 1차 대안)
+              </div>
+            </div>
+
+            <!-- 저녁 -->
+            <div class="relative">
+              <span class="absolute -left-[23px] top-1.5 w-3.5 h-3.5 rounded-full bg-navy border-2 border-white shadow-sm"></span>
+              <div class="text-xs font-bold text-navy mb-0.5">저녁</div>
+              <h4 class="font-bold text-navy text-base mb-1">호텔 체크인 및 저녁 식사</h4>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                숙소 체크인 후 인근에서 편안하게 저녁 식사를 즐기면서 와인을 마십니다.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 2일차 (월요일) -->
+        <div class="bg-white rounded-2xl p-5 border border-sand shadow-sm">
+          <div class="flex items-center justify-between flex-wrap gap-2 pb-3 mb-4 border-b border-sand">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-md bg-terracotta text-white text-xs font-bold mb-1">DAY 2 · 월요일</span>
+              <h3 class="font-serif text-lg font-bold text-navy">여유로운 강남 실내 코스 & 수서역 출발</h3>
+            </div>
+          </div>
+
+          <div class="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-0.5 before:bg-sand">
+
+            <!-- 오전 -->
+            <div class="relative">
+              <span class="absolute -left-[23px] top-1.5 w-3.5 h-3.5 rounded-full bg-terracotta border-2 border-white shadow-sm"></span>
+              <div class="text-xs font-bold text-terracotta mb-0.5">오전</div>
+              <h4 class="font-bold text-navy text-base mb-1">호텔 조식 및 체크아웃</h4>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                서두르지 않고 여유롭게 조식을 드신 뒤 체크아웃합니다.
+              </p>
+            </div>
+
+            <!-- 오전~오후 -->
+            <div class="relative">
+              <span class="absolute -left-[23px] top-1.5 w-3.5 h-3.5 rounded-full bg-terracotta border-2 border-white shadow-sm"></span>
+              <div class="text-xs font-bold text-terracotta mb-0.5">오전 ~ 오후</div>
+              <h4 class="font-bold text-navy text-base mb-1">스타필드 코엑스몰 & 별마당 도서관</h4>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                <strong>10:30~22:00 운영</strong>합니다. 웅장한 서가를 배경으로 사진 촬영 및 구경을 즐기고, 코엑스몰 내 식당가와 카페에서 점심 식사 및 휴식을 취합니다.(근처 맛집은 엄마고양이랑 아빠고양이가 고를것!) 이동 짐은 <strong>코엑스 내 물품보관함</strong>이나 <strong>인근 컨시어지</strong>에 보관하면 편합니다.(원래 이 호텔에 묵을 생각이었다고 하는것도 좋은 방법)
+              </p>
+            </div>
+
+            <!-- 오후 -->
+            <div class="relative">
+              <span class="absolute -left-[23px] top-1.5 w-3.5 h-3.5 rounded-full bg-navy border-2 border-white shadow-sm"></span>
+              <div class="text-xs font-bold text-navy mb-0.5">오후</div>
+              <h4 class="font-bold text-navy text-base mb-1">수서역 이동 및 귀가</h4>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                코엑스 일대에서 수서역까지 <strong>택시로 약 15~20분 내외</strong>로 가까워 기차 시간에 맞춰 여유롭게 이동가능
+              </p>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 경복궁 인근 한복 대여점 추천 (5곳) -->
+      <section id="hanbok">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-6 rounded-full bg-terracotta"></span>
+            <h2 class="font-serif text-xl font-bold text-navy">경복궁 인근 한복 대여점 추천</h2>
+          </div>
+          <span class="text-xs font-semibold text-slate-500">총 5곳</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 mb-4">마음에 드는 곳의 <strong>'후보 찜하기'</strong> 버튼을 눌러 가족끼리 골라보세요.</p>
+
+        <div class="space-y-3">
+          <!-- 한복남 경복궁점 -->
+          <article class="bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-sm transition" data-card-id="hanbok-1">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-navy text-base">한복남 경복궁점</h3>
+                <div class="text-xs text-terracotta font-semibold mt-1">⏰ 운영: 매일 09:00~19:00</div>
+              </div>
+              <button
+                type="button"
+                onclick="togglePick('hanbok-1', '한복', '한복남 경복궁점')"
+                class="pick-btn shrink-0 px-3 py-2 rounded-xl border border-sand bg-ivory text-slate-700 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
+                data-pick-id="hanbok-1"
+              >
+                <span class="pick-icon">🤍</span>
+                <span class="pick-text">후보 찜하기</span>
+              </button>
+            </div>
+            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+              300벌 이상의 전통·테마 한복을 보유한 대형 매장으로, 사이즈와 디자인 폭이 넓어 부모님과 함께 고르기 편합니다.
+            </p>
+          </article>
+
+          <!-- 경복궁 한복대여-한옥집한복 -->
+          <article class="bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-sm transition" data-card-id="hanbok-2">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-navy text-base">경복궁 한복대여-한옥집한복</h3>
+                <div class="text-xs text-terracotta font-semibold mt-1">⏰ 운영: 매일 09:00~19:00</div>
+              </div>
+              <button
+                type="button"
+                onclick="togglePick('hanbok-2', '한복', '경복궁 한복대여-한옥집한복')"
+                class="pick-btn shrink-0 px-3 py-2 rounded-xl border border-sand bg-ivory text-slate-700 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
+                data-pick-id="hanbok-2"
+              >
+                <span class="pick-icon">🤍</span>
+                <span class="pick-text">후보 찜하기</span>
+              </button>
+            </div>
+            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+              북촌로 초입에 위치해 경복궁 동쪽 방면으로 이동하기 편리하며, 방문객 만족도가 매우 높고 깔끔하게 관리된 한복을 대여할 수 있습니다.
+            </p>
+          </article>
+
+          <!-- 나예한복 -->
+          <article class="bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-sm transition" data-card-id="hanbok-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-navy text-base">나예한복</h3>
+                <div class="text-xs text-terracotta font-semibold mt-1">⏰ 운영: 수~월 09:00~18:00 (화요일 휴무)</div>
+              </div>
+              <button
+                type="button"
+                onclick="togglePick('hanbok-3', '한복', '나예한복')"
+                class="pick-btn shrink-0 px-3 py-2 rounded-xl border border-sand bg-ivory text-slate-700 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
+                data-pick-id="hanbok-3"
+              >
+                <span class="pick-icon">🤍</span>
+                <span class="pick-text">후보 찜하기</span>
+              </button>
+            </div>
+            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+              경복궁 사직로 인근 <strong>1층 매장</strong>이라 계단 부담 없이 부모님이 편안하게 방문할 수 있으며, 전통 한복 체험에 특화된 친절한 서비스가 강점입니다.
+            </p>
+          </article>
+
+          <!-- 참한복 -->
+          <article class="bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-sm transition" data-card-id="hanbok-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-navy text-base">참한복</h3>
+                <div class="text-xs text-terracotta font-semibold mt-1">⏰ 운영: 매일 09:00~19:00</div>
+              </div>
+              <button
+                type="button"
+                onclick="togglePick('hanbok-4', '한복', '참한복')"
+                class="pick-btn shrink-0 px-3 py-2 rounded-xl border border-sand bg-ivory text-slate-700 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
+                data-pick-id="hanbok-4"
+              >
+                <span class="pick-icon">🤍</span>
+                <span class="pick-text">후보 찜하기</span>
+              </button>
+            </div>
+            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+              경복궁역 인근 적선동에 위치해 서울역에서 지하철이나 택시 이동 후 바로 들르기 좋고, 경복궁 입구와의 동선이 짧아 걷는 부담을 최소화해 줍니다.
+            </p>
+          </article>
+
+          <!-- 경복궁한복대여 한복소녀 -->
+          <article class="bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-sm transition" data-card-id="hanbok-5">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-navy text-base">경복궁한복대여 한복소녀</h3>
+                <div class="text-xs text-terracotta font-semibold mt-1">⏰ 운영: 매일 09:00~19:00</div>
+              </div>
+              <button
+                type="button"
+                onclick="togglePick('hanbok-5', '한복', '경복궁한복대여 한복소녀')"
+                class="pick-btn shrink-0 px-3 py-2 rounded-xl border border-sand bg-ivory text-slate-700 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
+                data-pick-id="hanbok-5"
+              >
+                <span class="pick-icon">🤍</span>
+                <span class="pick-text">후보 찜하기</span>
+              </button>
+            </div>
+            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+              서촌(자하문로) 초입에 위치해 한복을 입고 경복궁과 서촌 골목을 함께 둘러보기 좋으며, 화사한 디자인부터 단아한 스타일까지 다양하게 갖추고 있습니다.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. 1일차 경복궁 인근 점심 추천 (일요일 운영, 3곳) -->
+      <section id="lunch">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-6 rounded-full bg-terracotta"></span>
+            <h2 class="font-serif text-xl font-bold text-navy">1일차 경복궁 인근 점심 추천</h2>
+          </div>
+          <span class="text-xs font-semibold text-terracotta bg-terracotta-soft px-2.5 py-1 rounded-full">일요일 운영 · 3곳</span>
+        </div>
+
+        <div class="space-y-3 mt-4">
+          <!-- 꽃누리들밥 경복궁점 -->
+          <article class="bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-sm transition" data-card-id="lunch-1">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-navy text-base">꽃누리들밥 경복궁점</h3>
+                <div class="text-xs text-terracotta font-semibold mt-1">⏰ 운영: 매일 10:30~15:00, 17:00~20:00</div>
+              </div>
+              <button
+                type="button"
+                onclick="togglePick('lunch-1', '점심', '꽃누리들밥 경복궁점')"
+                class="pick-btn shrink-0 px-3 py-2 rounded-xl border border-sand bg-ivory text-slate-700 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
+                data-pick-id="lunch-1"
+              >
+                <span class="pick-icon">🤍</span>
+                <span class="pick-text">후보 찜하기</span>
+              </button>
+            </div>
+            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+              경복궁 인근에서 정갈한 한식 밥상을 즐길 수 있어 부모님과 함께하는 점심 코스로 무난하게 추천합니다.
+            </p>
+          </article>
+
+          <!-- 목석정 -->
+          <article class="bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-sm transition" data-card-id="lunch-2">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-navy text-base">목석정</h3>
+                <div class="text-xs text-terracotta font-semibold mt-1">⏰ 운영: 주말 12:00~14:00, 17:00~21:30</div>
+              </div>
+              <button
+                type="button"
+                onclick="togglePick('lunch-2', '점심', '목석정')"
+                class="pick-btn shrink-0 px-3 py-2 rounded-xl border border-sand bg-ivory text-slate-700 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
+                data-pick-id="lunch-2"
+              >
+                <span class="pick-icon">🤍</span>
+                <span class="pick-text">후보 찜하기</span>
+              </button>
+            </div>
+            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+              팔판길에 위치한 조용하고 품격 있는 분위기의 한식당으로, 차분하게 식사하기 좋습니다.
+            </p>
+          </article>
+
+          <!-- 우아라 광화문점 -->
+          <article class="bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-sm transition" data-card-id="lunch-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-navy text-base">우아라 광화문점</h3>
+                <div class="text-xs text-terracotta font-semibold mt-1">⏰ 운영: 주말 11:30~15:00, 17:30~22:00</div>
+              </div>
+              <button
+                type="button"
+                onclick="togglePick('lunch-3', '점심', '우아라 광화문점')"
+                class="pick-btn shrink-0 px-3 py-2 rounded-xl border border-sand bg-ivory text-slate-700 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
+                data-pick-id="lunch-3"
+              >
+                <span class="pick-icon">🤍</span>
+                <span class="pick-text">후보 찜하기</span>
+              </button>
+            </div>
+            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+              광화문 인근의 깔끔한 식사 공간으로, 방문객 평가가 매우 우수한 곳입니다.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. 1박 추천 호텔 (일~월, 성인 3인 기준 참고 / 4곳) -->
+      <section id="hotel">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-6 rounded-full bg-terracotta"></span>
+            <h2 class="font-serif text-xl font-bold text-navy">1박 추천 호텔</h2>
+          </div>
+          <span class="text-xs font-semibold text-slate-500">일~월 · 성인 3인 기준</span>
+        </div>
+
+        <!-- 공통 예약 팁 강조 박스 -->
+        <div class="bg-navy-soft border border-navy/15 rounded-2xl p-4 mb-5 flex items-start gap-3">
+          <span class="text-lg leading-none mt-0.5">🏨</span>
+          <div class="text-sm text-navy leading-relaxed">
+            <strong class="block font-bold mb-0.5">공통 예약 팁</strong>
+            예약 시 <strong>조용한 고층·금연 객실</strong>을 요청해 두시면 부모님과 더욱 쾌적하게 휴식하실 수 있습니다.
+          </div>
+        </div>
+
+        <!-- ① 명동·도심권 -->
+        <div class="mb-6">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-lg bg-navy text-white text-xs font-bold">권역 1</span>
+            <h3 class="font-bold text-navy text-base">명동·도심권</h3>
+            <span class="text-xs text-slate-500">1일차 짐 보관 및 경복궁 이동 편리</span>
+          </div>
+
+          <div class="space-y-3">
+            <!-- 롯데시티호텔 명동 -->
+            <article class="bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-sm transition" data-card-id="hotel-1">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h4 class="font-bold text-navy text-base">롯데시티호텔 명동</h4>
+                    <span class="px-2 py-0.5 rounded bg-sand text-navy text-[11px] font-bold">4성급</span>
+                  </div>
+                  <div class="text-xs font-bold text-terracotta mt-1">💰 예상 요금: 1박 약 253,000원~ <span class="font-normal text-slate-400">(시기별 변동)</span></div>
+                </div>
+                <button
+                  type="button"
+                  onclick="togglePick('hotel-1', '호텔', '롯데시티호텔 명동')"
+                  class="pick-btn shrink-0 px-3 py-2 rounded-xl border border-sand bg-ivory text-slate-700 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
+                  data-pick-id="hotel-1"
+                >
+                  <span class="pick-icon">🤍</span>
+                  <span class="pick-text">후보 찜하기</span>
+                </button>
+              </div>
+              <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+                깔끔한 객실 컨디션과 안정적인 서비스가 돋보이며, 시내 전망 객실·레스토랑·피트니스 시설을 구비했습니다. 경복궁과 국립중앙박물관 모두 이동하기 편리합니다.
+              </p>
+            </article>
+
+            <!-- 소테츠 호텔즈 더 스프라지르 서울 명동 -->
+            <article class="bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-sm transition" data-card-id="hotel-2">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h4 class="font-bold text-navy text-base">소테츠 호텔즈 더 스프라지르 서울 명동</h4>
+                    <span class="px-2 py-0.5 rounded bg-sand text-navy text-[11px] font-bold">4성급</span>
+                  </div>
+                  <div class="text-xs font-bold text-terracotta mt-1">💰 예상 요금: 1박 약 180,000원~ <span class="font-normal text-slate-400">(시기별 변동)</span></div>
+                </div>
+                <button
+                  type="button"
+                  onclick="togglePick('hotel-2', '호텔', '소테츠 호텔즈 더 스프라지르 서울 명동')"
+                  class="pick-btn shrink-0 px-3 py-2 rounded-xl border border-sand bg-ivory text-slate-700 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
+                  data-pick-id="hotel-2"
+                >
+                  <span class="pick-icon">🤍</span>
+                  <span class="pick-text">후보 찜하기</span>
+                </button>
+              </div>
+              <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+                서울역과 매우 가까워 도착 직후 짐을 맡기기에 최적이며, 세련된 내부 분위기와 레스토랑을 갖추어 가성비와 위치 균형이 우수합니다.
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <!-- ② 강남·코엑스권 -->
+        <div>
+          <div class="flex items-center gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-lg bg-terracotta text-white text-xs font-bold">권역 2</span>
+            <h3 class="font-bold text-navy text-base">강남·코엑스권</h3>
+            <span class="text-xs text-slate-500">2일차 별마당 도서관·수서역 편리</span>
+          </div>
+
+          <div class="space-y-3">
+            <!-- Oakwood Premier Coex Center Seoul -->
+            <article class="bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-sm transition" data-card-id="hotel-3">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h4 class="font-bold text-navy text-base">Oakwood Premier Coex Center Seoul</h4>
+                    <span class="px-2 py-0.5 rounded bg-terracotta-soft text-terracotta text-[11px] font-bold">5성급</span>
+                  </div>
+                  <div class="text-xs font-bold text-terracotta mt-1">💰 예상 요금: 1박 약 393,600원~ <span class="font-normal text-slate-400">(시기별 변동)</span></div>
+                </div>
+                <button
+                  type="button"
+                  onclick="togglePick('hotel-3', '호텔', 'Oakwood Premier Coex Center Seoul')"
+                  class="pick-btn shrink-0 px-3 py-2 rounded-xl border border-sand bg-ivory text-slate-700 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
+                  data-pick-id="hotel-3"
+                >
+                  <span class="pick-icon">🤍</span>
+                  <span class="pick-text">후보 찜하기</span>
+                </button>
+              </div>
+              <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+                코엑스 바로 옆 5성급 레지던스형 호텔로 3인 가족이 넓고 편안하게 머무는 거실·객실 구조와 실내 수영장을 갖추어 호캉스 느낌을 즐길 수 있습니다. 체크아웃 후 별마당 도서관까지 도보로 바로 이동 가능합니다.
+              </p>
+            </article>
+
+            <!-- L7 강남 바이 롯데 -->
+            <article class="bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-sm transition" data-card-id="hotel-4">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h4 class="font-bold text-navy text-base">L7 강남 바이 롯데</h4>
+                    <span class="px-2 py-0.5 rounded bg-sand text-navy text-[11px] font-bold">4성급</span>
+                  </div>
+                  <div class="text-xs font-bold text-terracotta mt-1">💰 예상 요금: 1박 약 198,000원~ <span class="font-normal text-slate-400">(시기별 변동)</span></div>
+                </div>
+                <button
+                  type="button"
+                  onclick="togglePick('hotel-4', '호텔', 'L7 강남 바이 롯데')"
+                  class="pick-btn shrink-0 px-3 py-2 rounded-xl border border-sand bg-ivory text-slate-700 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition"
+                  data-pick-id="hotel-4"
+                >
+                  <span class="pick-icon">🤍</span>
+                  <span class="pick-text">후보 찜하기</span>
+                </button>
+              </div>
+              <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">
+                테헤란로에 위치한 4성급 고층 호텔로 코엑스 및 수서역 이동이 편리하면서도 합리적인 가격대입니다. 시내 고층 전망, 깔끔한 객실, 테라스 레스토랑을 이용할 수 있습니다.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 가족이 찜한 후보 모아보기 섹션 -->
+      <section id="favorites-bar" class="pt-2">
+        <div class="bg-white rounded-2xl p-5 border-2 border-dashed border-terracotta/40">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-serif text-lg font-bold text-navy flex items-center gap-1.5">
+              <span>❤️</span>
+              <span>우리가 찜한 후보 모아보기</span>
+            </h2>
+            <button
+              type="button"
+              onclick="clearAllPicks()"
+              class="text-xs text-slate-400 hover:text-terracotta underline"
+            >
+              초기화
+            </button>
+          </div>
+          <div id="picked-list" class="text-sm text-slate-500">
+            아직 찜한 후보가 없습니다. 위 카드에서 <strong>'후보 찜하기'</strong>를 눌러 선택해 보세요!
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 하단 고정 액션 바 (카톡 공유용 요약 복사) -->
+    <div class="fixed bottom-0 left-0 right-0 z-50 flex justify-center pointer-events-none">
+      <div class="w-full max-w-[680px] px-4 pb-4 pt-2 bg-gradient-to-t from-ivory via-ivory/95 to-transparent pointer-events-auto">
+        <button
+          type="button"
+          onclick="copyKakaoSummary()"
+          class="w-full bg-navy hover:bg-navy-light active:scale-[0.99] transition text-white font-bold py-3.5 px-5 rounded-2xl shadow-lg flex items-center justify-center gap-2 text-sm sm:text-base"
+        >
+          <span>💬</span>
+          <span>카톡 공유용 요약 복사하기</span>
+          <span id="bottom-pick-badge" class="hidden ml-1 px-2 py-0.5 rounded-full bg-terracotta text-white text-xs font-bold"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 커스텀 토스트 알림 (alert 대신 사용) -->
+    <div
+      id="toast"
+      class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-navy text-white px-5 py-3 rounded-full shadow-xl text-sm font-medium opacity-0 pointer-events-none transition-all duration-300 whitespace-nowrap"
+      role="status"
+      aria-live="polite"
+    >
+      복사되었습니다!
+    </div>
+
+  </div>
+
+  <!-- 인터랙션 스크립트 -->
+  <script>
+    // 상태 저장용 객체 (후보 찜하기 목록)
+    const STORAGE_KEY = 'seoul_family_trip_picks_v1';
+    let pickedItems = {};
+
+    /**
+     * 페이지 로드 시 저장된 찜 목록 복원 및 초기 UI 렌더링
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          pickedItems = JSON.parse(saved);
+        }
+      } catch (e) {
+        pickedItems = {};
+      }
+      renderPicksUI();
+      setupScrollSpy();
+    });
+
+    /**
+     * 글자 크게 보기 토글 기능 (부모님 가독성 지원)
+     */
+    function toggleLargeText() {
+      const htmlEl = document.documentElement;
+      const btn = document.getElementById('btn-large-text');
+      const label = document.getElementById('large-text-label');
+      const isLarge = htmlEl.classList.toggle('large-text');
+
+      btn.setAttribute('aria-pressed', String(isLarge));
+      label.textContent = isLarge ? '기본 글자로 보기' : '글자 크게 보기';
+      showToast(isLarge ? '글자 크기를 크게 키웠습니다.' : '기본 글자 크기로 돌아왔습니다.');
+    }
+
+    /**
+     * 후보 찜하기 토글 기능
+     */
+    function togglePick(id, category, name) {
+      if (pickedItems[id]) {
+        delete pickedItems[id];
+        showToast(`'${name}' 찜을 해제했습니다.`);
+      } else {
+        pickedItems[id] = { category, name };
+        showToast(`'${name}' 후보에 추가했습니다!`);
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(pickedItems));
+      } catch (e) {
+        // iFrame 등 스토리지 제한 환경에서는 메모리 상태만 유지
+      }
+      renderPicksUI();
+    }
+
+    /**
+     * 찜 목록 전체 초기화
+     */
+    function clearAllPicks() {
+      if (Object.keys(pickedItems).length === 0) return;
+      pickedItems = {};
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      renderPicksUI();
+      showToast('찜한 후보를 모두 초기화했습니다.');
+    }
+
+    /**
+     * 찜 상태에 따라 카드 버튼 및 요약 영역 UI 업데이트
+     */
+    function renderPicksUI() {
+      const allButtons = document.querySelectorAll('.pick-btn');
+      allButtons.forEach((btn) => {
+        const id = btn.getAttribute('data-pick-id');
+        const icon = btn.querySelector('.pick-icon');
+        const text = btn.querySelector('.pick-text');
+        const card = document.querySelector(`[data-card-id="${id}"]`);
+
+        if (pickedItems[id]) {
+          btn.classList.remove('bg-ivory', 'text-slate-700', 'border-sand');
+          btn.classList.add('bg-terracotta', 'text-white', 'border-terracotta');
+          icon.textContent = '❤️';
+          text.textContent = '찜 완료';
+          if (card) card.classList.add('ring-2', 'ring-terracotta/50');
+        } else {
+          btn.classList.add('bg-ivory', 'text-slate-700', 'border-sand');
+          btn.classList.remove('bg-terracotta', 'text-white', 'border-terracotta');
+          icon.textContent = '🤍';
+          text.textContent = '후보 찜하기';
+          if (card) card.classList.remove('ring-2', 'ring-terracotta/50');
+        }
+      });
+
+      const entries = Object.values(pickedItems);
+      const count = entries.length;
+
+      // 헤더 및 하단 배지 업데이트
+      document.getElementById('header-pick-count').textContent = count;
+      const bottomBadge = document.getElementById('bottom-pick-badge');
+      if (count > 0) {
+        bottomBadge.textContent = `찜 ${count}개 포함`;
+        bottomBadge.classList.remove('hidden');
+      } else {
+        bottomBadge.classList.add('hidden');
+      }
+
+      // 모아보기 리스트 업데이트
+      const listContainer = document.getElementById('picked-list');
+      if (count === 0) {
+        listContainer.innerHTML = '아직 찜한 후보가 없습니다. 위 카드에서 <strong>\'후보 찜하기\'</strong>를 눌러 선택해 보세요!';
+      } else {
+        const grouped = { 한복: [], 점심: [], 호텔: [] };
+        entries.forEach((item) => {
+          if (grouped[item.category]) grouped[item.category].push(item.name);
+        });
+
+        let html = '<div class="space-y-2">';
+        Object.entries(grouped).forEach(([cat, names]) => {
+          if (names.length > 0) {
+            html += `
+              <div class="flex items-start gap-2">
+                <span class="shrink-0 px-2 py-0.5 rounded bg-terracotta-soft text-terracotta text-xs font-bold">${cat}</span>
+                <span class="text-navy font-medium">${names.join(', ')}</span>
+              </div>
+            `;
+          }
+        });
+        html += '</div>';
+        listContainer.innerHTML = html;
+      }
+    }
+
+    /**
+     * 찜한 후보 섹션으로 부드럽게 스크롤
+     */
+    function scrollToPicked(e) {
+      e.preventDefault();
+      const target = document.getElementById('favorites-bar');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    /**
+     * 카톡 공유용 핵심 일정 텍스트 생성 및 클립보드 복사 (document.execCommand 사용)
+     */
+    function copyKakaoSummary() {
+      const entries = Object.values(pickedItems);
+      let pickedText = '';
+
+      if (entries.length > 0) {
+        const grouped = { 한복: [], 점심: [], 호텔: [] };
+        entries.forEach((item) => {
+          if (grouped[item.category]) grouped[item.category].push(item.name);
+        });
+        pickedText = '\n[❤️ 우리가 찜한 후보]\n';
+        Object.entries(grouped).forEach(([cat, names]) => {
+          if (names.length > 0) {
+            pickedText += `- ${cat}: ${names.join(', ')}\n`;
+          }
+        });
+      }
+
+      const summaryText =
+`[부모님과 함께하는 서울 1박 2일 여행 일정]
+📅 일정: 일요일 오전 서울역 도착 ~ 월요일 오후 수서역 출발 (성인 3인)
+🧭 동선: 서울역·경복궁 ➔ 국립중앙박물관 ➔ 별마당 도서관·수서역
+
+[1일차 (일요일) - 강북 코스]
+• 오전: 서울역 도착 및 짐 보관
+• 오전~낮: 경복궁 한복 체험 및 관람 (09:00~18:00, 한복 무료입장)
+• 점심: 경복궁·광화문 인근 한식 식사
+• 오후: 국립중앙박물관 관람 (09:30~17:30)
+  ※ 팁: 피로하시면 일요일 오후 휴식 후 월요일 오전 방문 가능
+• 저녁: 호텔 체크인 및 저녁 식사
+
+[2일차 (월요일) - 강남 코스]
+• 오전: 호텔 조식 및 체크아웃
+• 오전~오후: 스타필드 코엑스몰 & 별마당 도서관 (10:30~22:00)
+• 오후: 수서역 이동 및 귀가 (택시 약 15~20분 소요)
+${pickedText}
+💡 호텔 예약 팁: 조용한 고층·금연 객실 요청 추천!`;
+
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = summaryText;
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const successful = document.execCommand('copy');
+        document.body.removeChild(textarea);
+
+        if (successful) {
+          showToast('카톡 공유용 일정이 복사되었습니다! 채팅방에 붙여넣기 하세요.');
+        } else {
+          showToast('복사에 실패했습니다. 다시 시도해 주세요.');
+        }
+      } catch (err) {
+        showToast('복사 중 오류가 발생했습니다.');
+      }
+    }
+
+    /**
+     * 토스트 메시지 표시
+     */
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2500);
+    }
+
+    /**
+     * 스크롤 위치에 따른 상단 고정 탭 활성화 표시
+     */
+    function setupScrollSpy() {
+      const sections = document.querySelectorAll('section[id]');
+      const navTabs = document.querySelectorAll('.nav-tab');
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.getAttribute('id');
+              navTabs.forEach((tab) => {
+                if (tab.getAttribute('href') === `#${id}`) {
+                  tab.classList.remove('bg-white', 'text-slate-700', 'border', 'border-sand');
+                  tab.classList.add('bg-navy', 'text-white');
+                } else {
+                  tab.classList.add('bg-white', 'text-slate-700', 'border', 'border-sand');
+                  tab.classList.remove('bg-navy', 'text-white');
+                }
+              });
+            }
+          });
+        },
+        { rootMargin: '-20% 0px -65% 0px' }
+      );
+
+      sections.forEach((sec) => observer.observe(sec));
+    }
+  </script>
+</body>
+</html>
